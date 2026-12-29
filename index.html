@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>የአዝማሪው ማሲንቆ</title>
+<meta name="claude:search" content="A playable Ethiopian masinko (masenqo), the one-string bowed fiddle of the Amhara azmari, with the page in Amharic. People press and slide on the string to play, tune the peg, choose a kignit scale (Tizita, Bati, Ambassel, Anchihoye), and listen to or follow six styles including eskista and shilela with kebero drum and claps. White cotton look with tibeb borders, two eskista dancers and a Gondar highland scene.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1016);--ink:light-dark(#2a1410,#fbf1e4);--soft:light-dark(#6b4a40,#d3b9ab);--line:light-dark(#e3d3c8,#4a333c);--card:light-dark(#fbf3ec,#2a1b23);
+--red:light-dark(#b3122d,#e2425a);--onred:light-dark(#ffffff,#1a0a0e);
+--s1:light-dark(#ffcf87,#171239);--s2:light-dark(#f58f5b,#6a3363);--sun:light-dark(#fff1c4,#f5ecd2);
+--m1:light-dark(#d9785f,#4a2a5c);--m2:light-dark(#a94f5a,#38204c);--m3:light-dark(#74344d,#29163b);--cas:light-dark(#8a4a3c,#3d2546);--cas2:light-dark(#6d3734,#2f1a39);
+--g1:light-dark(#6f9a3b,#28423a);--g2:light-dark(#4d7d31,#1b322e);--star:light-dark(transparent,#fff1c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif Ethiopic","Nyala",serif;line-height:1.2;margin:0;font-weight:900;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(25px,3.4vw,36px)}h3{font-size:19px;font-weight:700}
+p{margin:0;max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.w{width:100%;max-width:1240px;margin:0 auto;padding-inline:16px}
+.tb{display:block;width:100%;height:26px}
+header{padding-block:18px 14px}header p{color:var(--soft)}
+
+#play{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:18px 36px}
+#styles{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:-3px}
+.b{min-height:46px;padding:7px 16px;border-radius:6px;border:2px solid var(--line);background:var(--bg);font-weight:600;white-space:nowrap}
+.b[aria-pressed=true],.b.go{background:var(--red);border-color:var(--red);color:var(--onred)}
+.b:disabled{opacity:.45;cursor:default}
+#styles .b{flex:none}
+#about{display:grid;gap:3px;margin:8px 0 12px}
+#about span{color:var(--red);font-weight:700}
+#strip{display:block;width:100%;height:112px;background:var(--card);border-radius:6px}
+#strip .n{opacity:.95}#strip .done{opacity:.3}#strip .now .h{stroke:var(--ink);stroke-width:4}
+#say{min-height:27px;font-weight:600;margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#tools{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+#tools h3{margin-bottom:0}
+
+#stage{position:relative;height:660px;border-radius:10px;overflow:hidden;isolation:isolate;background:var(--s2)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.dan{position:absolute;bottom:6px;width:clamp(84px,26%,190px);z-index:1;pointer-events:none;overflow:visible}
+#man{left:-1%}#wom{right:-1%}
+#inst{position:absolute;z-index:2;left:50%;top:0;height:100%;aspect-ratio:360/780;transform:translateX(-50%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+#inst>svg{width:100%;height:100%;display:block;overflow:visible}
+#hit{position:absolute;left:22%;width:62%;top:11.900%;height:55.400%;touch-action:none;pointer-events:auto;cursor:grab;display:grid;grid-template-rows:repeat(8,1fr)}
+#hit:active{cursor:grabbing}
+.z{border:0;background:none;padding:0;touch-action:none;cursor:inherit}
+.z:focus-visible{outline-offset:-4px;outline-color:#fff}
+.mk{transition:transform .1s;transform-box:fill-box;transform-origin:center}
+.mk.on{transform:scale(1.28)}
+.mk.hint{animation:pulse .6s infinite alternate ease-in-out}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.42)}}
+.vib #str{animation:vib .05s infinite alternate linear;stroke-width:4;stroke-opacity:.75}
+@keyframes vib{from{transform:translateX(-1.700px)}to{transform:translateX(1.700px)}}
+#bow{transition:transform .32s ease-in-out}
+
+.sec{padding-block:clamp(30px,5vw,58px)}
+.sec h2{margin-bottom:8px}
+#kin{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}
+.k{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 18px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.ru{position:relative;height:42px;margin-inline:18px}
+.ru::before{content:"";position:absolute;inset:50% 0 auto;height:3px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--soft) 0 2px,transparent 2px calc(100%/12)),var(--line)}
+.ru svg{position:absolute;top:1px;width:40px;height:40px;margin-left:-20px}
+#parts{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center;margin-top:14px}
+#pic{width:100%;max-width:420px;margin:0 auto;display:block}
+dl{margin:0;display:grid;gap:0}dl div{border-top:1px solid var(--line);padding:12px 0}
+dt{font:700 19px/1.3 "Noto Serif Ethiopic","Nyala",serif}dd{margin:2px 0 0;color:var(--soft)}
+footer{color:var(--soft);font-size:15px;padding-block:22px 40px;display:grid;gap:8px}footer a{color:var(--red)}
+@media(max-width:600px){.k{grid-template-columns:minmax(0,1fr) auto}.k .ru{grid-column:1/-1;grid-row:2}}
+@media(min-width:860px){
+#play{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 34px}
+#stage{grid-column:1;grid-row:1/span 2;height:clamp(660px,calc(100vh - 170px),820px)}
+#styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#styles .b{padding-inline:6px}
+#parts{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:50px}#pic{max-width:460px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="tib" width="52" height="26" patternUnits="userSpaceOnUse"><rect width="52" height="26" fill="#b3122d"/><path d="M0 0h52v3H0zM0 23h52v3H0z" fill="#0d7a43"/><path d="M0 3h52v1.500H0zM0 21.500h52V23H0z" fill="#ffc21a"/><path d="M26 4l13 9-13 9-13-9z" fill="#ffc21a"/><path d="M26 7.500l8 5.500-8 5.500-8-5.500z" fill="#0d7a43"/><path d="M26 10.500l3.500 2.500-3.500 2.500-3.500-2.500z" fill="#fff"/><path d="M0 4l13 9-13 9zM52 4L39 13l13 9z" fill="#1d56a8"/><path d="M0 8.500L6.500 13 0 17.500zM52 8.500L45.500 13l6.500 4.500z" fill="#fff"/></pattern>
+<pattern id="tibs" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#b3122d"/><path d="M8 0l6 5-6 5-6-5z" fill="#ffc21a"/><path d="M8 2.500l3 2.500-3 2.500-3-2.500z" fill="#0d7a43"/></pattern>
+<pattern id="tibv" width="10" height="16" patternUnits="userSpaceOnUse"><rect width="10" height="16" fill="#b3122d"/><path d="M5 0l5 8-5 8-5-8z" fill="#ffc21a"/><path d="M5 4l2.500 4L5 12 2.500 8z" fill="#0d7a43"/></pattern>
+<linearGradient id="wood"><stop stop-color="#b06a35"/><stop offset=".45" stop-color="#8a4a22"/><stop offset="1" stop-color="#532812"/></linearGradient>
+<linearGradient id="skin" x2="1" y2="1"><stop stop-color="#f6e2bd"/><stop offset="1" stop-color="#d3a469"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset=".7" stop-color="var(--s2)"/></linearGradient>
+</defs></svg>
+
+<header class="w"><h1>የአዝማሪው ማሲንቆ</h1><p>ክሩን ተጭነው ይያዙ፤ ደጋኑ ይገዘግዛል፣ ማሲንቆውም ይዘምራል። ጣትዎን ሲያንሸራትቱ ዜማው አብሮ ይንሸራተታል።</p></header>
+<svg class="tb" aria-hidden="true"><rect width="100%" height="26" fill="url(#tib)"/></svg>
+
+<main>
+<section id="play" class="w">
+<div id="top">
+<div id="styles" role="group" aria-label="የሙዚቃ ስልቶች"></div>
+<div id="about"></div>
+<svg id="strip" role="img" aria-label="የዜማው አካሄድ"></svg>
+<p id="say" aria-live="polite"></p>
+<div class="row"><button class="b" id="listen">ያዳምጡ</button><button class="b" id="follow">ተከትለው ይጫወቱ</button><button class="b" id="beat">በከበሮ ይጫወቱ</button></div>
+</div>
+
+<div id="stage">
+<svg id="scene" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="800" height="800" fill="url(#sky)"/>
+<g fill="var(--star)"><circle cx="90" cy="80" r="3"/><circle cx="210" cy="150" r="2.500"/><circle cx="300" cy="60" r="3"/><circle cx="520" cy="110" r="2.500"/><circle cx="700" cy="70" r="3"/><circle cx="740" cy="210" r="2.500"/><circle cx="130" cy="260" r="2.500"/></g>
+<circle cx="585" cy="225" r="74" fill="var(--sun)"/>
+<path d="M0 420l70-70 60 14 46-84 70 20 40 90 84-30 60 40 70-92 78 6 48 72 70-54 104 50v400H0z" fill="var(--m1)"/>
+<path d="M0 500l110-86 92 30 74-44 120 66 96-26 92-54 90 62 126-48v400H0z" fill="var(--m2)"/>
+<g><path d="M118 420h150v130H118z" fill="var(--cas)"/><path d="M216 420h52v130h-52z" fill="var(--cas2)"/><path d="M118 420v-14h14v8h12v-8h14v8h12v-8h14v8h12v-8h14v8h12v-8h14v8h12v-8h20v14z" fill="var(--cas)"/><path d="M168 408v-50h46v50z" fill="var(--cas)"/><path d="M168 358v-12h10v6h8v-6h10v6h8v-6h10v12z" fill="var(--cas)"/><path d="M100 550V404h36v146zM250 550V404h36v146z" fill="var(--cas2)"/><path d="M98 404q20-44 40 0zM248 404q20-44 40 0z" fill="var(--cas)"/><path d="M150 460q9-16 18 0v24h-18zM222 460q9-16 18 0v24h-18zM182 510q11-20 22 0v40h-22zM184 376q7-12 14 0v18h-14z" fill="var(--s1)"/></g>
+<path d="M0 560q160-60 330-22 230-66 470 6v300H0z" fill="var(--m3)"/>
+<g><path d="M610 566h92v52h-92z" fill="#d6a56c"/><path d="M664 566h38v52h-38z" fill="#a87441"/><path d="M590 572q48-70 66-78 20 8 68 78z" fill="#b98a3f"/><path d="M656 494q20 8 68 78h-44q-4-50-24-78z" fill="#8a5f28"/><path d="M644 584h22v34h-22z" fill="#4a2418"/></g>
+<path d="M0 640q210-54 420-14 200-36 380 10v170H0z" fill="var(--g1)"/><path d="M0 710q260-44 800-6v96H0z" fill="var(--g2)"/><g id="adey"></g>
+</svg>
+<div id="man" class="dan"></div><div id="wom" class="dan"></div>
+<div id="inst"><div id="neckart" style="height:100%"></div><div id="hit"></div></div>
+</div>
+
+<div id="tools">
+<div><h3>ቅኝት</h3><div class="row" id="ks"></div></div>
+<div><h3>መቃኛ</h3><div class="row" style="align-items:center"><button class="b" id="dn" aria-label="ድምፁን ዝቅ አድርግ">ዝቅ</button><button class="b" id="up" aria-label="ድምፁን ከፍ አድርግ">ከፍ</button><span id="tn"></span></div></div>
+<div><h3>አጨዋወት</h3><div class="row"><button class="b" id="dr">ከበሮ</button><button class="b" id="cl">ጭብጨባ</button><button class="b" id="fr">ነፃ ማንሸራተት</button><button class="b" id="sl">ቀስ ብሎ</button></div></div>
+</div>
+</section>
+
+<svg class="tb" aria-hidden="true"><rect width="100%" height="26" fill="url(#tib)"/></svg>
+<section class="w sec"><h2>ስድስት ቅኝቶች፣ እያንዳንዱ በአምስት ድምፅ</h2><p>አራቱ ዋና ቅኝቶች ትዝታ፣ ባቲ፣ አምባሰልና አንቺ ሆዬ ናቸው። በድምፆቹ መካከል ያለው ርቀት ሲለያይ ስሜቱም ይለያያል።</p><div id="kin"></div></section>
+<svg class="tb" aria-hidden="true"><rect width="100%" height="26" fill="url(#tib)"/></svg>
+<section class="w sec"><h2>የማሲንቆ ክፍሎች</h2><div id="parts"><svg id="pic" viewBox="0 0 420 800" role="img" aria-label="የማሲንቆ ክፍሎች ሥዕል"></svg>
+<dl><div><dt>መቃኛ</dt><dd>ክሩን የሚያጠብቅና የሚያላላ እንጨት። አዝማሪው ማሲንቆውን ከራሱ ድምፅ ጋር የሚያስማማው በዚህ ነው።</dd></div>
+<div><dt>አንገት</dt><dd>ረጅሙ እንጨት። የግራ ወይም የቀኝ እጅ ጣቶች ክሩን እዚህ ላይ እየነኩ ዜማውን ይለዋውጣሉ።</dd></div>
+<div><dt>ክር</dt><dd>ማሲንቆ ያለው አንድ ክር ብቻ ነው። የሚሠራውም ከፈረስ ጭራ ነው።</dd></div>
+<div><dt>ደጋን</dt><dd>ሁለቱ ጫፎቹ በፈረስ ጭራ የተያያዙ ጎባጣ እንጨት። ክሩን እየገዘገዘ ድምፅ ያወጣል።</dd></div>
+<div><dt>ብርኩማ</dt><dd>ክሩን ከቆዳው ላይ ከፍ አድርጎ የሚይዝ ትንሽ እንጨት። ንዝረቱን ወደ ቆዳው ያስተላልፋል።</dd></div>
+<div><dt>የድምፅ ሳጥን</dt><dd>ከአራት ጣውላዎች ተሠርቶ በቆዳ የተሸፈነ ሳጥን። ድምፁን ያጎላል።</dd></div></dl></div></section>
+<svg class="tb" aria-hidden="true"><rect width="100%" height="26" fill="url(#tib)"/></svg>
+<footer class="w"><p>ዜማዎቹ በየቅኝቱ ለዚህ ገጽ የተዘጋጁ መለማመጃዎች ናቸው፤ የታወቁ ባህላዊ ዘፈኖች ቅጂ አይደሉም። ድምፁም በኮምፒውተር የተፈጠረ ነው።</p><p>በእውነተኛው ማሲንቆ ላይ የጣት ቦታዎች ምልክት የላቸውም፣ ርቀታቸውም እኩል አይደለም። አዝማሪዎችም ድምፆቹን ከዚህ ትንሽ ለየት አድርገው ሊቃኙ ይችላሉ።</p><p>ምንጮች፦ <a href="https://en.wikipedia.org/wiki/Qenet">ቅኝት</a>፣ <a href="https://en.wikipedia.org/wiki/Masenqo">ማሲንቆ</a>፣ <a href="https://en.wikipedia.org/wiki/Eskista">እስክስታ</a>፣ <a href="https://www.academia.edu/19744348/Timkehet_Teffera_2015_The_Masinqo_Its_Meaning_Role_and_its_Multi_Functionality_in_Song_and_Dance_STUDIA_INSTRUMENTORUM_MUSICAE_IV_New_Series_2015_295_316">የትምክህት ተፈራ ጥናት</a></p></footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NUM='፩፪፫፬፭፩፪፫',COL=['#0d7a43','#ffc21a','#c4162f','#1d56a8','#7d2f88'],INK=['#fff','#2a1410','#fff','#fff','#fff'];
+const c5=i=>COL[i%5];
+
+/* ---------- ቅኝቶች (በሴሚቶን) እና ስልቶች ---------- */
+const Q={tz:['ትዝታ ሜጀር',[0,2,4,7,9]],tm:['ትዝታ ማይነር',[0,2,3,7,8]],bj:['ባቲ ሜጀር',[0,4,5,7,11]],bm:['ባቲ ማይነር',[0,3,5,7,10]],am:['አምባሰል',[0,1,5,7,8]],an:['አንቺ ሆዬ',[0,1,5,6,9]]};
+// ዜማ፦ "ድምፅ:ርዝመት" ፣ እያንዳንዱ ሐረግ 12 ምት። ከበሮ፦ D ዝቅተኛ ፣ T ጠንካራ ፣ t ለስላሳ
+const S=[
+ {n:'ትዝታ',q:'tz',p:.33,f:'ዝግ ያለ፣ የናፍቆት',d:'ያለፈውን ጊዜ፣ የራቀውን ሰውና ፍቅርን የሚያስታውስ ዜማ።',dr:'D....tD..t..',cl:'............',m:['6:5 5:1 4:3 3:3','4:2 3:1 2:3 1:6','1:2 2:1 3:3 5:3 4:3','3:2 2:1 1:9']},
+ {n:'እስክስታ',q:'bm',p:.15,f:'ፈጣን፣ የጭፈራ',d:'በጎንደር፣ በጎጃም፣ በወሎና በሸዋ በትከሻ የሚጨፈር። ከበሮና ጭብጨባ ያጅቡታል።',dr:'D.tT.tD.tT.t',cl:'...c.....c..',m:['1:1 3:1 4:1 5:2 4:1 3:1 4:1 3:1 1:3','4:1 5:1 6:1 5:2 4:1 5:1 4:1 3:1 4:3','6:2 5:1 6:2 5:1 4:1 5:1 4:1 3:3','4:1 3:1 2:1 1:2 2:1 1:6']},
+ {n:'አምባሰል',q:'am',p:.24,f:'መካከለኛ፣ ጥልቅ ስሜት ያለው',d:'ስሙን በወሎ ካለው አምባሰል የወሰደ ስልት።',dr:'D..t.tD..t..',cl:'............',m:['3:2 4:1 5:3 4:3 3:3','5:2 6:1 5:3 4:2 3:1 2:3','6:3 7:2 6:1 5:3 4:3','3:2 2:1 1:9']},
+ {n:'ባቲ',q:'bj',p:.2,f:'ሞቅ ያለ',d:'ስሙን በወሎ ካለችው ባቲ ከተማ የወሰደ ስልት።',dr:'D..T.tD..T.t',cl:'...c.....c..',m:['4:2 5:1 6:3 5:2 4:1 4:3','3:2 4:1 3:2 2:1 1:6','1:1 2:1 3:1 4:3 5:2 4:1 6:3','5:1 4:1 3:1 2:3 1:6']},
+ {n:'አንቺ ሆዬ',q:'an',p:.165,f:'ደማቅ፣ የደስታ',d:'በጣም በተቀራረቡ ድምፆቹ ወዲያው የሚለይ ስልት።',dr:'D.tT.tD.tT.t',cl:'c..c..c..c..',m:['6:2 5:1 6:2 5:1 4:2 3:1 3:3','3:1 4:1 5:1 4:2 3:1 2:2 1:1 1:3','1:2 3:1 4:2 3:1 5:2 4:1 6:3','5:1 4:1 3:1 2:2 3:1 1:6']},
+ {n:'ሽለላና ቀረርቶ',q:'tm',p:.26,f:'የጀግንነት፣ ያለ ከበሮ',d:'ጀግናን ለማወደስና ወኔን ለመቀስቀስ የሚዜም።',dr:'',cl:'',m:['1:1 2:1 4:6 5:1 4:1 5:2','6:8 5:1 4:1 3:2','4:1 5:1 6:1 7:1 6:5 5:3','4:2 3:1 2:1 1:8']}];
+S.forEach(s=>{let t=0;s.e=[];s.m=s.m.map((l,ph)=>{let x=0;return l.split(' ').map(a=>{const [k,d]=a.split(':').map(Number),o={k:k-1,d,x,ph,at:t};x+=d;t+=d;s.e.push(o);return o})})});
+
+/* ---------- ሥዕሎች ---------- */
+const dia=(x,y,r,i,cls='')=>`<g transform="translate(${x} ${y})"><g class="${cls}"><path class="h" d="M0 ${-r}L${r} 0 0 ${r} ${-r} 0z" fill="${c5(i)}" stroke="${i>4?'#ffe08a':'#fff'}" stroke-width="${i>4?3.5:2}"/><text y="${r*.3}" text-anchor="middle" font-size="${r*.95}" font-weight="700" fill="${INK[i%5]}" font-family="Noto Sans Ethiopic,Nyala,sans-serif">${NUM[i]}</text></g></g>`;
+const ZY=i=>120+54*i;
+function masinko(id){const I=n=>id?`id="${n}"`:'';return `
+ <ellipse cx="184" cy="768" rx="90" ry="9" fill="#0004"/>
+ <path d="M169 40h22v620h-22z" fill="url(#wood)"/><path d="M172 44h4v600h-4z" fill="#fff" opacity=".22"/>
+ <path d="M172 40V26h-16V14h16V2h16v12h16v12h-16v14z" fill="url(#wood)"/><path d="M165 88h30v8h-30zM165 528h30v8h-30z" fill="#ffc21a"/><path d="M165 91h30v2h-30zM165 531h30v2h-30z" fill="#b3122d"/>
+ <g ${I('peg')} style="transform-origin:180px 64px;transition:transform .2s"><path d="M108 57q-20-9-27 0-6 7 0 14 7 9 27 0l12-2h116V59H120z" fill="#6b3517"/><path d="M110 59q-18-7-24 0 10-3 24 3h124v-3z" fill="#fff" opacity=".25"/></g>
+ <path d="M180 572l102 100-102 100L78 672z" fill="#4a2210"/><path d="M180 566l100 98-100 98L80 664z" fill="#7a3d1b"/><path d="M180 578l87 86-87 86-87-86z" fill="url(#skin)"/>
+ <path d="M180 578l87 86-87 86q48-46 48-86t-48-86z" fill="#b5803f" opacity=".28"/><path d="M180 586l79 78-79 78-79-78z" fill="none" stroke="#7a3d1b" stroke-width="2.500" stroke-dasharray="3 7"/>
+ <path d="M180 676l27 25-27 25-27-25z" fill="#7a3d1b"/><path d="M180 682l20 19-20 19-20-19z" fill="#ffc21a"/><path d="M180 689l12 12-12 12-12-12z" fill="#0d7a43"/><path d="M134 676l9 9-9 9-9-9zM226 676l9 9-9 9-9-9z" fill="#7a3d1b"/>
+ <path d="M164 652l6-12h20l6 12z" fill="#532812"/>
+ <path ${I('str')} d="M180 64v576l0 118" fill="none" stroke="#fff8e6" stroke-width="2.800"/>
+ <g ${I('bow')}><path d="M44 549q-14-4-18 4 4 11 20 9 40 62 134 62 92 0 136-66l-10-5q-42 57-126 57-86 0-124-55z" fill="#5a2b13"/><path d="M46 560q42 58 134 58" fill="none" stroke="#d99a5b" stroke-width="2.500" opacity=".7"/><path d="M42 548h268M42 551h268M42 554h266" stroke="#fff3d6" stroke-width="1.700"/></g>`}
+$('neckart').innerHTML=`<svg viewBox="0 0 360 780" aria-hidden="true">${masinko(1)}<g>${[...NUM].map((_,i)=>`<path d="M180 ${ZY(i)}h40" stroke="#fff" stroke-width="2" opacity=".7"/>`+dia(240,ZY(i),23,i,'mk')).join('')}</g><circle id="fin" cx="180" cy="0" r="14" fill="#fff" fill-opacity=".9" stroke="#b3122d" stroke-width="5" visibility="hidden"/></svg>`;
+$('hit').innerHTML=[...NUM].map((n,i)=>`<button class="z" data-z="${i}" aria-label="ድምፅ ${i+1}"></button>`).join('');
+$('pic').innerHTML=`<g transform="translate(40 8)">${masinko(0)}</g><g font-family="Noto Sans Ethiopic,Nyala,sans-serif" font-size="19" font-weight="700" fill="var(--ink)">${[[286,78,250,72,'መቃኛ'],[270,250,234,250,'አንገት'],[60,390,216,390,'ክር','end'],[60,612,101,583,'ደጋን','end'],[336,610,238,652,'ብርኩማ'],[318,770,268,728,'የድምፅ ሳጥን']].map(([x,y,a,b,t,e])=>`<path d="M${x} ${y}L${a} ${b}" stroke="var(--red)" stroke-width="2.500"/><circle cx="${a}" cy="${b}" r="5" fill="var(--red)"/><text x="${e?x-6:x+6}" y="${y+7}" text-anchor="${e||'start'}">${t}</text>`).join('')}</g>`;
+
+const B='#84492c',B2='#5f301b',H='#1c1110',W='#fffdf6',W2='#dccfc6';
+const face=`<path d="M88 92h24v30H88z" fill="${B2}"/><ellipse cx="100" cy="68" rx="25" ry="31" fill="${B}"/><path d="M100 37q25 0 25 31 0 27-25 31 14-10 14-31T100 37z" fill="${B2}" opacity=".45"/><path d="M84 58q6-5 12-1M104 57q6-4 12 1" stroke="${H}" stroke-width="2.600" fill="none" stroke-linecap="round"/><ellipse cx="90" cy="66" rx="3.400" ry="3.800" fill="${H}"/><ellipse cx="110" cy="66" rx="3.400" ry="3.800" fill="${H}"/><path d="M100 66l-4 11h7" fill="none" stroke="${B2}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M89 83q11 11 22 0-11 2-22 0z" fill="#fff" stroke="#4a1a14" stroke-width="1.800" stroke-linejoin="round"/>`;
+$('wom').innerHTML=`<svg viewBox="0 0 200 420" width="100%" style="display:block;overflow:visible" aria-hidden="true"><ellipse cx="100" cy="410" rx="72" ry="8" fill="#0003"/>
+ <path d="M84 396h14v12H80zM104 396h14l5 12h-19z" fill="${B2}"/>
+ <path d="M72 218q-6 90-34 180 62 14 124 0-28-90-34-180z" fill="${W}"/><path d="M128 218q6 90 34 180-26 6-52 7 10-90 0-187z" fill="${W2}"/>
+ <path d="M42 382q58 14 116 0l4 16q-62 14-124 0z" fill="url(#tibs)"/><path d="M93 222h14v164H93z" fill="url(#tibv)"/>
+ <g class="sh"><path d="M70 128q-34 34-40 62 14 26 42 32l6-12q-16-10-22-22 6-16 20-24zM130 128q34 34 40 62-14 26-42 32l-6-12q16-10 22-22-6-16-20-24z" fill="${W}"/><path d="M130 128q34 34 40 62-14 26-42 32l-6-12q16-10 22-22-6-16-20-24z" fill="${W2}"/><path d="M66 208l12 16-12 6-8-10zM134 208l-12 16 12 6 8-10z" fill="${B}"/><path d="M62 206l10 16 8-5-8-14zM138 206l-10 16-8-5 8-14z" fill="url(#tibs)"/>
+ <path d="M66 128q16-14 34-14t34 14l-6 94H72z" fill="${W}"/><path d="M116 116q12 4 18 12l-6 94h-20q12-50 8-106z" fill="${W2}"/><path d="M82 118l18 34 18-34q-8-4-18-4t-18 4z" fill="${B}"/><path d="M80 117l20 38 20-38 6 3-19 40v62H93v-62l-19-40z" fill="url(#tibv)"/>
+ <g class="hd"><path d="M100 26q-38 0-38 46 0 34 8 52h60q8-18 8-52 0-46-38-46z" fill="${H}"/>${face}<path d="M74 66q0-32 26-32t26 32q-8-20-26-20T74 66z" fill="${H}"/><path d="M80 48l6-15M90 44l3-15M100 43V28M110 44l-3-15M120 48l-6-15" stroke="#5b423a" stroke-width="1.800"/><circle cx="74" cy="82" r="5" fill="#ffc21a"/><circle cx="126" cy="82" r="5" fill="#ffc21a"/></g>
+ <path d="M86 118q14 14 28 0" fill="none" stroke="#ffc21a" stroke-width="2.500"/><path d="M97 126h6v5h5v6h-5v8h-6v-8h-5v-6h5z" fill="#ffc21a"/></g></svg>`;
+$('man').innerHTML=`<svg viewBox="0 0 200 420" width="100%" style="display:block;overflow:visible" aria-hidden="true"><ellipse cx="100" cy="410" rx="66" ry="8" fill="#0003"/>
+ <path d="M66 396h26v12H58zM108 396h26l8 12h-34z" fill="#3b1d12"/><path d="M66 268h68l2 130h-26l-10-96-10 96H64z" fill="${W}"/><path d="M106 268h28l2 130h-26l-6-60z" fill="${W2}"/>
+ <path d="M66 208h68l8 82q-42 10-84 0z" fill="${W}"/><path d="M116 208h18l8 82q-14 4-28 5 8-40 2-87z" fill="${W2}"/><path d="M59 278q41 10 82 0l1 12q-42 10-84 0z" fill="url(#tibs)"/>
+ <g class="sh"><path d="M66 126q-34 30-40 64 12 26 42 34l6-13q-16-10-22-22 6-16 20-24z" fill="${W}"/><path d="M134 126q34 30 40 64-12 26-42 34l-6-13q16-10 22-22-6-16-20-24z" fill="${W2}"/><path d="M62 208l14 16-12 6-9-9zM138 208l-14 16 12 6 9-9z" fill="${B}"/>
+ <path d="M62 128q18-14 38-14t38 14l-4 92H66z" fill="${W}"/><path d="M118 116q14 5 20 12l-4 92h-20q12-50 4-104z" fill="${W2}"/><path d="M88 116l12 20 12-20z" fill="${B}"/>
+ <path d="M60 130q14-14 26-16 14 60 56 92l-6 26Q84 200 60 130z" fill="#fff" stroke="${W2}" stroke-width="1.500"/><path d="M60 130l10-9q20 66 71 98l-5 13Q84 200 60 130z" fill="url(#tibs)"/>
+ <g class="hd">${face}<path d="M74 64q-4-38 26-38t26 38q-4-14-12-18-14 4-28 0-8 4-12 18z" fill="${H}"/><path d="M80 82q20 34 40 0 0 20-20 20T80 82z" fill="${H}"/><path d="M89 83q11 9 22 0-11 2-22 0z" fill="#fff"/></g></g></svg>`;
+$('adey').innerHTML=[[60,700],[120,752],[190,728],[240,776],[330,748],[470,776],[540,738],[610,768],[680,722],[750,760],[20,770],[400,728]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.9:1.15})"><path d="M0 4v18" stroke="#2f5a22" stroke-width="3"/>${[0,45,90,135,180,225,270,315].map(r=>`<ellipse cy="-9" rx="4" ry="8" fill="#ffd21f" transform="rotate(${r})"/>`).join('')}<circle r="4.500" fill="#c9780a"/></g>`).join('');
+
+/* ---------- ድምፅ ---------- */
+let ctx,out,V,noise;
+function wake(){
+ try{
+  if(!ctx){
+   ctx=new (window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+   const cp=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.8;out.connect(cp).connect(ctx.destination);
+   noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+   V=voice();
+  }
+  if(ctx.state!='running')ctx.resume().catch(()=>{});
+ }catch{}
+}
+function voice(){ // የተገዘገዘ የፈረስ ጭራ ክር በቆዳ ሳጥን ላይ
+ const env=ctx.createGain(),pre=ctx.createGain(),o1=ctx.createOscillator(),o2=ctx.createOscillator(),lf=ctx.createOscillator(),vd=ctx.createGain(),sh=ctx.createOscillator(),sd=ctx.createGain(),ns=ctx.createBufferSource(),nb=ctx.createBiquadFilter(),ng=ctx.createGain();
+ env.gain.value=0;o1.type=o2.type='sawtooth';o1.frequency.value=o2.frequency.value=196;o2.detune.value=5;
+ const g2=ctx.createGain();g2.gain.value=.45;o1.connect(pre);o2.connect(g2).connect(pre);pre.gain.value=.2;
+ lf.frequency.value=5.6;vd.gain.value=0;lf.connect(vd);vd.connect(o1.detune);vd.connect(o2.detune);
+ sh.type='triangle';sh.frequency.value=7.7;sd.gain.value=.022;sh.connect(sd).connect(pre.gain);
+ ns.buffer=noise;ns.loop=true;nb.type='bandpass';nb.frequency.value=2400;nb.Q.value=.7;ng.gain.value=.045;ns.connect(nb).connect(ng);
+ let n=pre;for(const [t,f,q,g] of [['highpass',170,.7,0],['peaking',430,1.6,7],['peaking',980,2.4,8],['peaking',1900,2.6,6],['lowpass',3400,.6,0]]){const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.gain.value=g;n.connect(b);n=b}
+ n.connect(env);ng.connect(env);env.connect(out);[o1,o2,lf,sh,ns].forEach(x=>x.start());
+ return {env,o1,o2,vd};
+}
+let tune=0,sounding=false;
+const semi=(q,i)=>Q[q][1][i%5]+12*Math.floor(i/5),hz=s=>196*2**((s+tune)/12);
+function sound(s,t,fresh){
+ const f=hz(s),e=V.env.gain,d=V.vd.gain;
+ for(const o of [V.o1,V.o2])o.frequency.setTargetAtTime(f,t,sounding?.026:.004);
+ if(fresh){e.setTargetAtTime(sounding?.4:.0,t,.012);e.setTargetAtTime(.95,t+.03,.035);d.setTargetAtTime(2,t,.02);d.setTargetAtTime(17,t+.24,.12)}
+ sounding=true;
+}
+function hush(t=ctx?.currentTime){if(!V)return;V.env.gain.setTargetAtTime(0,t,.05);sounding=false}
+function clear(){if(!V)return;const t=ctx.currentTime;for(const p of [V.env.gain,V.o1.frequency,V.o2.frequency,V.vd.gain]){const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}}
+function hitNoise(t,f,q,v,len){const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b).connect(g).connect(out);s.start(t,Math.random());s.stop(t+len+.02)}
+function drum(c,t){
+ const o=ctx.createOscillator(),g=ctx.createGain(),lo=c=='D',v=lo?.75:c=='T'?.4:.17,L=lo?.34:.13;
+ o.frequency.setValueAtTime(lo?135:300,t);o.frequency.exponentialRampToValueAtTime(lo?62:215,t+.07);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+L);o.connect(g).connect(out);o.start(t);o.stop(t+L+.02);
+ hitNoise(t,lo?420:1500,.8,lo?.22:v*.8,lo?.05:.07);
+}
+function clap(t){[0,.012,.027].forEach((d,i)=>hitNoise(t+d,1250+i*160,1.1,i==2?.42:.2,i==2?.11:.02))}
+
+/* ---------- ሁኔታ ---------- */
+const store={get(){try{return JSON.parse(localStorage.getItem('masinko.v1'))||{}}catch{return{}}},set(){try{localStorage.setItem('masinko.v1',JSON.stringify(state()))}catch{}}};
+let cur=0,q='tz',drums=true,claps=true,free=false,slow=false,mode='free',T=null,tok=0,step=0,bowDir=1;
+const state=()=>({cur,q,tune,drums,claps,free,slow});
+const mk=[...document.querySelectorAll('#neckart .mk')],say=t=>$('say').textContent=t;
+let bounceSide=1;
+function bounce(big){
+ if(calm)return;bounceSide*=-1;const s=bounceSide;
+ document.querySelectorAll('.dan .sh').forEach((g,i)=>{const r=(big?4.5:2.5)*s*(i?-1:1);g.style.transformOrigin='100px 215px';g.animate([{transform:'none'},{transform:`rotate(${r}deg) translateY(${big?-7:-3}px)`,offset:.4},{transform:`rotate(${-r*.5}deg) translateY(2px)`,offset:.75},{transform:'none'}],{duration:big?300:190,easing:'ease-out'})});
+}
+function light(k,pos=k){ // የጣት ምልክትና ደጋን
+ mk.forEach((m,i)=>m.classList.toggle('on',i===k));
+ const f=$('fin');f.setAttribute('visibility',k==null?'hidden':'visible');$('neckart').classList.toggle('vib',k!=null);
+ if(k!=null)f.setAttribute('cy',ZY(pos));
+}
+function stroke(){bowDir*=-1;$('bow').style.transform=calm?'':`translateX(${bowDir*30}px)`}
+function hint(k){mk.forEach((m,i)=>m.classList.toggle('hint',i===k))}
+
+function strip(ph,idx){
+ const s=S[cur],w=$('strip').clientWidth||320,L=16,u=(w-2*L-14)/12,y=k=>97-k*11.6;
+ $('strip').setAttribute('viewBox',`0 0 ${w} 112`);
+ $('strip').innerHTML=s.m.map((_,i)=>`<path d="M${w-16-(3-i)*15} 8l5 5-5 5-5-5z" fill="${i==ph?'var(--red)':'var(--line)'}"/>`).join('')+s.m[ph].map((o,i)=>`<g class="n ${idx==null?'':i<idx?'done':i==idx?'now':''}"><path d="M${L+12+o.x*u} ${y(o.k)}h${Math.max(0,o.d*u-10)}" stroke="${c5(o.k)}" stroke-width="7"/>${dia(L+12+o.x*u,y(o.k),12.5,o.k)}</g>`).join('');
+}
+let view=[0,null];const draw=(a,b=null)=>{view=[a,b];strip(a,b)};
+const ro=new ResizeObserver(()=>strip(...view));ro.observe($('strip'));
+
+function ui(){
+ $('styles').innerHTML||($('styles').innerHTML=S.map((s,i)=>`<button class="b" data-s="${i}">${s.n}</button>`).join(''),$('ks').innerHTML=Object.keys(Q).map(k=>`<button class="b" data-q="${k}">${Q[k][0]}</button>`).join(''));
+ const P=(e,v)=>e.setAttribute('aria-pressed',!!v),s=S[cur];
+ document.querySelectorAll('[data-s]').forEach(e=>P(e,e.dataset.s==cur));document.querySelectorAll('[data-q]').forEach(e=>P(e,e.dataset.q==q));
+ P($('dr'),drums);P($('cl'),claps);P($('fr'),free);P($('sl'),slow);P($('listen'),mode=='listen');P($('follow'),mode=='follow');P($('beat'),mode=='beat');
+ $('listen').textContent=mode=='listen'?'ያቁሙ':'ያዳምጡ';$('follow').textContent=mode=='follow'?'ያቁሙ':'ተከትለው ይጫወቱ';$('beat').textContent=mode=='beat'?'ያቁሙ':'በከበሮ ይጫወቱ';$('beat').disabled=!s.dr;
+ $('about').innerHTML=`<h2 style="font-size:25px">${s.n}</h2><span>${s.f}</span><p>${s.d}</p>`;
+ $('tn').textContent=tune?(tune>0?'በ'+tune+' ደረጃ ከፍ ብሏል':'በ'+-tune+' ደረጃ ዝቅ ብሏል'):'መደበኛ';$('peg').style.transform=`rotate(${tune*3}deg)`;
+}
+function stop(quiet){tok++;if(T)clearInterval(T.id);T=null;mode='free';if(ctx){clear();hush()}light(null);hint(null);draw(0);if(!quiet)say('');ui()}
+function pick(i){stop();cur=i;q=S[i].q;draw(0);ui();store.set()}
+
+function run(m){
+ stop();wake();if(!ctx)return;mode=m;const my=tok;ui();
+ say(m=='listen'?'ያዳምጡ፤ ጣቱ የት እንደሚሄድ ይመልከቱ':'ከበሮው ይጫወታል፤ እርስዎ በማሲንቆው ያዚሙ');
+ T={next:ctx.currentTime+.15,n:0,id:setInterval(tick,25)};
+ function later(at,f){setTimeout(()=>{if(my===tok)f()},Math.max(0,(at-ctx.currentTime)*1000))}
+ function tick(){
+  while(T&&my===tok&&T.next<ctx.currentTime+.16){
+   const s=S[cur],t=T.next,n=T.n,p=s.p*(slow?1.6:1),d=s.dr[n%12],c=s.cl[n%12];
+   if(m=='listen'&&n>=48){hush(t);later(t+.5,()=>{stop(1);say('አሁን እርስዎ ይሞክሩ፦ «ተከትለው ይጫወቱ»')});clearInterval(T.id);return}
+   if(drums&&d&&d!='.')drum(d,t);if(claps&&c=='c')clap(t);
+   if(d=='D'||d=='T')later(t,()=>bounce(d=='D'));
+   if(m=='listen'){const i=s.e.findIndex(o=>o.at==n);if(i>=0){const o=s.e[i];sound(semi(q,o.k),t,1);later(t,()=>{light(o.k);stroke();draw(o.ph,s.m[o.ph].indexOf(o));if(!s.dr)bounce()})}}
+   T.next+=p;T.n++;
+  }
+ }
+}
+function target(){const s=S[cur],o=s.e[step];draw(o.ph,s.m[o.ph].indexOf(o));hint(o.k)}
+function followOn(){stop();wake();mode='follow';step=0;q=S[cur].q;ui();say('የሚንቀሳቀሰውን ምልክት ይጫኑ');target()}
+function check(k){
+ if(mode!='follow')return;const s=S[cur];if(k!==s.e[step].k)return;
+ step++;if(step<s.e.length){const nx=s.e[step];if(nx.ph!=s.e[step-1].ph)say(['','ጥሩ ነው! ቀጣዩ ሐረግ','ግማሹን ጨርሰዋል','የመጨረሻው ሐረግ'][nx.ph]);target();return}
+ mode='free';hint(null);draw(3,s.m[3].length);ui();say('እልል! ሙሉውን ዜማ ተጫወቱ።');for(let i=0;i<8;i++)setTimeout(()=>bounce(1),i*280);
+}
+
+/* ---------- መጫወት፦ ጣት፣ አይጥ፣ ኪቦርድ ---------- */
+let pid=null,lastK=null;const keys=[];
+function press(pos,fresh){
+ const k=Math.max(0,Math.min(7,Math.round(pos)));if(!ctx)return;const t=ctx.currentTime;
+ if(free&&mode!='follow'){const p=Math.max(0,Math.min(7,pos)),a=Math.floor(p),b=Math.min(7,a+1),s=semi(q,a)+(semi(q,b)-semi(q,a))*(p-a);sound(s,t,fresh);light(k,p)}
+ else if(fresh||k!==lastK){sound(semi(q,k),t,fresh);light(k)}
+ if(fresh||k!==lastK){stroke();if(mode!='beat')bounce();check(k)}
+ lastK=k;
+}
+function begin(pos){wake();if(mode=='listen')stop();if(ctx)clear();press(pos,true)}
+function end(){lastK=null;if(ctx){clear();hush()}light(null)}
+const posOf=e=>{const r=$('hit').getBoundingClientRect();return (e.clientY-r.top)/r.height*8-.5};
+$('hit').addEventListener('pointerdown',e=>{if(e.button)return;pid=e.pointerId;try{$('hit').setPointerCapture(pid)}catch{}begin(posOf(e))});
+$('hit').addEventListener('pointermove',e=>{if(e.pointerId===pid)press(posOf(e),false)});
+for(const x of ['pointerup','pointercancel','lostpointercapture'])$('hit').addEventListener(x,e=>{if(e.pointerId===pid){pid=null;end()}});
+$('hit').addEventListener('contextmenu',e=>e.preventDefault());
+for(const x of ['pointerup','touchend','click'])addEventListener(x,()=>ctx&&ctx.state!='running'&&wake());
+const CODE=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK'],keyOf=e=>{const z=e.target.closest?.('.z');if(z&&(e.key=='Enter'||e.key==' '))return +z.dataset.z;const i=CODE.indexOf(e.code);return i>=0?i:/^Digit[1-8]$/.test(e.code)?e.code[5]-1:-1};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=keyOf(e);if(k<0)return;e.preventDefault();if(e.repeat||keys.includes(k))return;keys.push(k);begin(k)});
+addEventListener('keyup',e=>{const k=keyOf(e),i=keys.indexOf(k);if(i<0)return;keys.splice(i,1);if(keys.length)press(keys.at(-1),false);else end()});
+addEventListener('blur',()=>{if(keys.length){keys.length=0;end()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(T||sounding))stop()});
+
+$('styles').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pick(+b.dataset.s)};
+$('ks').onclick=e=>{const b=e.target.closest('[data-q]');if(b){if(mode!='beat')stop();q=b.dataset.q;ui();store.set()}};
+$('listen').onclick=()=>mode=='listen'?stop():run('listen');
+$('beat').onclick=()=>mode=='beat'?stop():run('beat');
+$('follow').onclick=()=>mode=='follow'?stop():followOn();
+const tog=(id,f)=>$(id).onclick=()=>{f();ui();store.set()};
+tog('dr',()=>drums=!drums);tog('cl',()=>claps=!claps);tog('fr',()=>free=!free);tog('sl',()=>slow=!slow);
+const peg=d=>()=>{tune=Math.max(-5,Math.min(5,tune+d));if(mode=='free'){wake();if(ctx){clear();const t=ctx.currentTime;sound(0,t,1);hush(t+.5)}}};
+tog('dn',peg(-1));tog('up',peg(1));
+
+$('kin').innerHTML=Object.entries(Q).map(([k,[n,a]])=>`<div class="k"><h3>${n}</h3><div class="ru">${[...a,12].map((s,i)=>`<svg viewBox="-20 -20 40 40" style="left:${s/12*100}%" aria-hidden="true">${dia(0,0,15,i)}</svg>`).join('')}</div><button class="b" data-hear="${k}" aria-label="${n} ይስሙ">ይስሙ</button></div>`).join('');
+$('kin').onclick=e=>{const k=e.target.closest('[data-hear]')?.dataset.hear;if(!k)return;stop();wake();if(!ctx)return;const t=ctx.currentTime+.05;[0,1,2,3,4,5,4,3,2,1,0].forEach((i,j)=>sound(semi(k,i),t+j*.3,1));hush(t+3.6)};
+
+const init=d=>{const s={...store.get(),...d};if(S[s.cur])cur=s.cur;q=Q[s.q]?s.q:S[cur].q;if(s.tune>=-5&&s.tune<=5)tune=Math.round(s.tune);for(const [k,f] of [['drums',v=>drums=v],['claps',v=>claps=v],['free',v=>free=v],['slow',v=>slow=v]])if(typeof s[k]=='boolean')f(s[k]);ui();draw(0)};
+const hot=window.claude?.hot;hot?.snapshot?.(state);
+if(hot?.ready)hot.ready(d=>init(d??{}));else init(hot?.data??{});
+}
+</script>
+</body>
+</html>
